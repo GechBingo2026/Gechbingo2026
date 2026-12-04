@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="am">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,143 +8,122 @@
 <style>
 body {
   font-family: Arial, sans-serif;
-  background: #101827;
+  background: #101b35;
   color: white;
   text-align: center;
-  padding: 15px;
+  padding: 20px;
 }
-h1 { color: #ffd700; }
-.card {
+.box {
   max-width: 420px;
   margin: auto;
-  background: #1e293b;
-  padding: 15px;
+  background: #20345c;
+  padding: 20px;
   border-radius: 15px;
+}
+input, button {
+  padding: 13px;
+  margin: 8px;
+  border-radius: 8px;
+  border: none;
+  font-size: 17px;
+}
+button {
+  background: #f5b82e;
+  font-weight: bold;
 }
 table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 5px;
+  border-collapse: collapse;
+  margin-top: 15px;
 }
-th {
-  background: #f59e0b;
-  color: #111827;
-  padding: 12px 0;
-  font-size: 22px;
-}
-td {
-  background: #334155;
-  padding: 13px 0;
-  border-radius: 8px;
+th, td {
+  border: 2px solid white;
+  padding: 13px 5px;
   font-size: 20px;
-  font-weight: bold;
 }
-td.marked { background: #16a34a; }
-button {
-  background: #f59e0b;
-  color: #111827;
-  border: none;
-  padding: 12px 18px;
-  margin: 7px;
-  border-radius: 8px;
-  font-weight: bold;
-  font-size: 16px;
-}
-#called { font-size: 25px; color: #facc15; }
+th { background: #087e8b; }
 </style>
 </head>
 <body>
-<h1>🎱 GECHBINGO</h1>
-<div class="card">
-  <h2>BINGO CARD</h2>
-  <table>
-    <thead><tr>
-      <th>B</th><th>I</th><th>N</th><th>G</th><th>O</th>
-    </tr></thead>
-    <tbody id="board"></tbody>
-  </table>
-  <h3>Called Number</h3>
-  <div id="called">Ready!</div>
-  <button onclick="callNumber()">CALL NUMBER</button>
-  <button onclick="newCard()">NEW CARD</button>
-  <h3 id="status">Good Luck!</h3>
-</div>
-<script>
-let numbers = [];
-let called = [];
-let card = [];
+<div class="box">
+<h1>🎉 GechBingo 🎉</h1>
 
-function newCard() {
-  numbers = [];
-  called = [];
-  card = [];
-  const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
-  for (let c = 0; c < 5; c++) {
-    let pool = [];
-    for (let n = ranges[c][0]; n <= ranges[c][1]; n++) pool.push(n);
-    pool.sort(() => Math.random() - 0.5);
-    card.push(pool.slice(0,5));
+<div id="register">
+<h2>ተጫዋች መመዝገቢያ</h2>
+<input id="playerName" placeholder="ስምህን አስገባ">
+<br>
+<button onclick="register()">ተመዝገብ</button>
+</div>
+
+<div id="game" style="display:none">
+<h2 id="welcome"></h2>
+<h3>የእርስዎ Bingo ካርድ</h3>
+<table>
+<thead><tr>
+<th>B</th><th>I</th><th>N</th><th>G</th><th>O</th>
+</tr></thead>
+<tbody id="card"></tbody>
+</table>
+<h2 id="called">የተጠራ ቁጥር: -</h2>
+<button onclick="callNumber()">ቁጥር ጥራ</button>
+<button onclick="newCard()">አዲስ ካርድ</button>
+</div>
+</div>
+
+<script>
+let calledNumbers = [];
+
+function register() {
+  let name = document.getElementById("playerName").value.trim();
+  if (!name) {
+    alert("እባክህ ስምህን አስገባ");
+    return;
   }
-  card[2][2] = "FREE";
-  for (let c = 0; c < 5; c++) {
-    for (let r = 0; r < 5; r++) {
-      if (card[c][r] !== "FREE") numbers.push(card[c][r]);
-    }
-  }
-  render();
-  document.getElementById("called").textContent = "Ready!";
-  document.getElementById("status").textContent = "Good Luck!";
+  document.getElementById("register").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  document.getElementById("welcome").innerText = "እንኳን ደህና መጣህ " + name;
+  newCard();
 }
 
-function render() {
-  let html = "";
-  for (let r = 0; r < 5; r++) {
-    html += "<tr>";
-    for (let c = 0; c < 5; c++) {
-      let value = card[c][r];
-      let active = value === "FREE" || called.includes(value);
-      html += `<td class="${active ? "marked" : ""}" onclick="markCell(${r},${c})">${value}</td>`;
+function newCard() {
+  let columns = [
+    [1,15], [16,30], [31,45], [46,60], [61,75]
+  ];
+  let rows = [];
+  for (let r=0; r<5; r++) {
+    let row = "<tr>";
+    for (let c=0; c<5; c++) {
+      if (r===2 && c===2) {
+        row += "<td>FREE</td>";
+      } else {
+        let min = columns[c][0];
+        let max = columns[c][1];
+        let n = Math.floor(Math.random()*(max-min+1))+min;
+        row += "<td>"+n+"</td>";
+      }
     }
-    html += "</tr>";
+    row += "</tr>";
+    rows.push(row);
   }
-  document.getElementById("board").innerHTML = html;
+  document.getElementById("card").innerHTML = rows.join("");
+  calledNumbers = [];
+  document.getElementById("called").innerText = "የተጠራ ቁጥር: -";
 }
 
 function callNumber() {
-  if (numbers.length === 0) {
-    document.getElementById("status").textContent = "All numbers called!";
+  if (calledNumbers.length >= 75) {
+    alert("ሁሉም ቁጥሮች ተጠርተዋል");
     return;
   }
-  let index = Math.floor(Math.random() * numbers.length);
-  let number = numbers.splice(index, 1)[0];
-  called.push(number);
-  let letter = number <= 15 ? "B" : number <= 30 ? "I" : number <= 45 ? "N" : number <= 60 ? "G" : "O";
-  document.getElementById("called").textContent = letter + " - " + number;
-  render();
-  checkWin();
+  let n;
+  do {
+    n = Math.floor(Math.random()*75)+1;
+  } while (calledNumbers.includes(n));
+  calledNumbers.push(n);
+  let letter = n<=15?"B":n<=30?"I":n<=45?"N":n<=60?"G":"O";
+  document.getElementById("called").innerText =
+    "የተጠራ ቁጥር: "+letter+"-"+n;
 }
-
-function markCell(r,c) {
-  let value = card[c][r];
-  if (value === "FREE") return;
-  if (called.includes(value)) return;
-  document.getElementById("status").textContent = "Wait for the called number!";
-}
-
-function checkWin() {
-  let won = false;
-  for (let r = 0; r < 5; r++) {
-    if ([0,1,2,3,4].every(c => card[c][r] === "FREE" || called.includes(card[c][r]))) won = true;
-  }
-  for (let c = 0; c < 5; c++) {
-    if ([0,1,2,3,4].every(r => card[c][r] === "FREE" || called.includes(card[c][r]))) won = true;
-  }
-  if ([0,1,2,3,4].every(i => card[i][i] === "FREE" || called.includes(card[i][i]))) won = true;
-  if ([0,1,2,3,4].every(i => card[4-i][i] === "FREE" || called.includes(card[4-i][i]))) won = true;
-  if (won) document.getElementById("status").textContent = "🎉 BINGO! YOU WIN! 🎉";
-}
-
-newCard();
 </script>
 </body>
 </html>
