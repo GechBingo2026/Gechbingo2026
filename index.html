@@ -114,7 +114,11 @@ function callNumber() {
   if (numbers.length === 0) {
     document.getElementById("status").textContent = "All numbers called!";
     return;
-  }
+    
+  }let msg = new SpeechSynthesisUtterance(letter + " " + number);
+msg.lang = "en-US";
+msg.rate = 0.85;
+speechSynthesis.speak(msg);
   let index = Math.floor(Math.random() * numbers.length);
   let number = numbers.splice(index, 1)[0];
   called.push(number);
